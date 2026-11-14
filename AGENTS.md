@@ -32,12 +32,12 @@ From `README.md` and `pyproject.toml`. Not run here: the dev dependencies (pytes
 
 ## Deploy
 
-The server runs as a Docker container on a homelab host, next to Ollama, with host networking and the corpus bind-mounted at `/srv/uap-data`. `deploy/README.md` is the runbook and `deploy/zaphod-deploy.sh` is the redeploy script (its rsync excludes keep `.env` on the host). The site is an nginx pod on the homelab cluster. An agent does not deploy: any change to a running system is a reviewed script that the owner runs.
+The server runs as a Docker container on a homelab host, next to Ollama, with host networking and the corpus bind-mounted at `/srv/uap-data`. `deploy/README.md` is the runbook and `deploy/` also holds the bootstrap and redeploy scripts (the redeploy rsync excludes keep `.env` on the host). The site is an nginx pod on the homelab cluster. An agent does not deploy: any change to a running system is a reviewed script that the owner runs.
 
 ## Rules for agents
 
 - Ask before large changes. Explain the problem and the proposed fix first. Keep diffs small.
-- Tools return text or structured JSON, never raw image, video or PDF bytes. The one exception: `extract_frame` may return a base64 JPEG when asked (`return_base64`).
+- Tools return text or structured JSON, never raw image, video or PDF bytes. The one exception: `extract_frame` includes a base64 JPEG unless called with `return_base64=False`.
 - Paths in tool arguments are relative to `UAP_DATA_DIR`. Resolve them with `Config.resolve_corpus_path`, which refuses anything outside that root. Keep that check.
 - Each tool call updates the SQLite cache, and identical calls return cached results. If a new input changes the output (model, prompt, options), it must be part of the cache key (use `hash_key` in `tools/_common.py`).
 - Vision and text model calls go through `tools/ollama_client.py`. Never call Ollama over HTTP from a tool handler.
