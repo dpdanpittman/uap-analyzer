@@ -33,7 +33,7 @@ class Config:
         return cls(
             data_dir=data_dir,
             cache_dir=cache_dir,
-            ollama_host=os.environ.get("OLLAMA_HOST", "http://192.168.6.56:11434"),
+            ollama_host=os.environ.get("OLLAMA_HOST", "http://localhost:11434"),
             ollama_text_model=os.environ.get("OLLAMA_TEXT_MODEL", "qwq:32b"),
             # Default flipped in v0.4.3 from llama3.2-vision:11b to qwen2.5vl:7b.
             # On heavily-quantized / redacted IR material (Release_2/DOD_111720765

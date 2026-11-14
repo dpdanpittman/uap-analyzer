@@ -23,7 +23,7 @@
    - `_vision_extract_frame` sends each frame to qwen2.5vl with `FLIR_HUD_VISION_PROMPT` + ollama `format: "json"`.
    - `_normalize_vision_fields` validates model output against the same enum/range set as ocr mode.
    - New `OLLAMA_HUD_MODEL` env var (default `qwen2.5vl:7b`); surfaced in healthz.
-   - **Operational fix:** `UAP_HOST_DATA_DIR` default in compose.yml is `/home/zaphod-beeblebox/uap-data` (was `/srv/uap-data` → empty mount when `.env` missing). Added `deploy/zaphod-deploy.sh` idempotent script with pinned excludes. `.env.example` refreshed.
+   - **Operational fix:** `UAP_HOST_DATA_DIR` default in compose.yml is `~/uap-data` (was `/srv/uap-data` → empty mount when `.env` missing). Added `deploy/zaphod-deploy.sh` idempotent script with pinned excludes. `.env.example` refreshed.
 
 3. **v0.3.0 — `transcribe_audio` (faster-whisper)**
    - New tool `tools/audio.py`.

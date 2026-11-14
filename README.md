@@ -29,7 +29,7 @@ Claude Code → MCP HTTP → uap-analyzer container (port 3260) → {ffmpeg, pdf
                                               /srv/uap-data/ (corpus + cache + sqlite)
 ```
 
-Runs as a Docker container on zaphod (192.168.6.56), colocated with ollama so vision/text inference stays on LAN. Registered with Claude Code via `claude mcp add --transport http`.
+Runs as a Docker container on a homelab server, colocated with ollama so vision/text inference stays on LAN. Registered with Claude Code via `claude mcp add --transport http`.
 
 ## Quickstart (local dev)
 
@@ -40,25 +40,25 @@ uv pip install -e ".[dev]"
 
 # Point at the corpus
 cp .env.example .env
-# edit UAP_DATA_DIR=/home/dan/Downloads/uapvideos for local testing
+# edit UAP_DATA_DIR=/path/to/uapvideos for local testing
 
 # Run
 python -m uap_analyzer
 # → MCP server listening on http://0.0.0.0:3260/mcp, healthz at /healthz
 ```
 
-## Production deploy (zaphod)
+## Production deploy (homelab server)
 
 ```sh
-# One-time corpus sync (from Dan's laptop)
-./deploy/zaphod-bootstrap.sh
+# One-time corpus sync (from your workstation)
+ZAPHOD_HOST=<server> ZAPHOD_USER=<user> ./deploy/zaphod-bootstrap.sh
 
-# Build + run on zaphod
-ssh zaphod-beeblebox@192.168.6.56 \
+# Build + run on the server
+ssh <user>@<server> \
   'cd /srv/uap-analyzer && docker compose up -d --build'
 
 # Register with Claude Code
-claude mcp add --transport http uap-analyzer http://192.168.6.56:3260/mcp
+claude mcp add --transport http uap-analyzer http://<server>:3260/mcp
 ```
 
 See `deploy/README.md` for the full runbook.

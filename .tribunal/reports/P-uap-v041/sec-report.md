@@ -65,7 +65,7 @@ The patch is a clean, scope-bounded fix — no scope creep, no new abstractions 
 - REMOTE_DIR validation runs _before_ the rsync invocation and uses `case` statements on:
   1. Absolute path (`/*`).
   2. No `..` traversal anywhere (`*..*`).
-- Verified with manual edge-case probe (`/tmp/test_remote_dir.sh` style): `/..//etc`, `/etc/../home`, `/srv/data/..` all rejected; `/home/zaphod-beeblebox/src/uap-analyzer` accepted. The `*..*` pattern produces benign false-positives on innocuous paths like `/srv/...something` — safe-side default. Symlink-on-remote redirection is a remote-host-trust concern, not in scope for client-side validation. **Closed.**
+- Verified with manual edge-case probe (`/tmp/test_remote_dir.sh` style): `/..//etc`, `/etc/../home`, `/srv/data/..` all rejected; `/home/<user>/src/uap-analyzer` accepted. The `*..*` pattern produces benign false-positives on innocuous paths like `/srv/...something` — safe-side default. Symlink-on-remote redirection is a remote-host-trust concern, not in scope for client-side validation. **Closed.**
 
   Note: no exclude pattern accidentally hides legitimate source files — all excludes target either secret-name patterns or build-artifact directories that the source tree doesn't carry.
 
@@ -97,7 +97,7 @@ The patch is a clean, scope-bounded fix — no scope creep, no new abstractions 
   - `/srv/data/..` → rejected.
   - `../etc` → rejected (not absolute).
   - `` (empty) → rejected (not absolute).
-  - `/home/zaphod-beeblebox/src/uap-analyzer` → accepted.
+  - `/home/<user>/src/uap-analyzer` → accepted.
 - The `*..*` glob is intentionally broad and will reject benign paths like `/srv/...legit/...` — that's an acceptable safe-side default. **Symlinks on the remote** are outside the script's authority (it's an rsync target, not a chroot enforcer); that's a remote-host-trust concern and not in scope. **Validation is sound.**
 
 ### Do any new rsync exclude patterns accidentally hide legitimate source?

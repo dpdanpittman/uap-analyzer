@@ -38,7 +38,7 @@ The v0.2.x → v0.4.0 diff lands three useful inference tools, and the steady-st
 - **Severity:** Warning
 - **Location:** `src/uap_analyzer/tools/flir.py:292-311`
 - **Workload that triggers:** `flir_hud_ocr(mode="vision", sample_count=N)` with N ≥ 2. Each frame builds a fresh `OllamaClient` (which constructs a fresh `httpx.AsyncClient`), makes one request, and `aclose()`s — so each frame pays TCP-handshake + httpx pool-init cost. On localhost the handshake is cheap (sub-ms), but the httpx async client teardown is not free either, and you lose the keepalive/HTTP-pipelining headers that ollama actually honors.
-- **What blows up:** 5-frame vision sweep does 5 connection setups instead of 1. Not catastrophic on a localhost loop; meaningful if the daemon is on a different host (the configured default is `192.168.6.56:11434`, host-network into the container, so this is one routing hop).
+- **What blows up:** 5-frame vision sweep does 5 connection setups instead of 1. Not catastrophic on a localhost loop; meaningful if the daemon is on a different host (the configured default is `<host>:11434`, host-network into the container, so this is one routing hop).
 - **Suggested defense:** Lift the `OllamaClient` to a function-scoped or module-scoped lifecycle inside `flir_hud_ocr` — build once, reuse for all N frames, close once at the end of the call. The keepalive will be honored across frames.
 
 ### F-perf-005 — `httpx.AsyncClient(timeout=cfg.ollama_timeout)` makes connect-timeout = 300s

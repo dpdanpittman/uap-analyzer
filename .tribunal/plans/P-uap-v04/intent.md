@@ -40,7 +40,7 @@ Six behaviors. Each is a claim the audit must confirm or contest.
 
 5. **Deploy hardening — `docker-compose.yml` default + `deploy/zaphod-deploy.sh`.**
    - Input: missing `.env` on zaphod (the incident that prompted the hardening).
-   - Expected: `UAP_HOST_DATA_DIR` default in compose.yaml is `/home/zaphod-beeblebox/uap-data` (NOT `/srv/uap-data`), so a missing `.env` mounts the real corpus.
+   - Expected: `UAP_HOST_DATA_DIR` default in compose.yaml is `~/uap-data` (NOT `/srv/uap-data`), so a missing `.env` mounts the real corpus.
    - Expected: `deploy/zaphod-deploy.sh` excludes `.env` from the rsync delete set + excludes `__pycache__`, `.venv`, `node_modules`, `dist`, `.git`, `.pytest_cache`, `.astro`. `--no-build` / `--no-restart` flags work as documented. Healthz is verified post-restart.
    - Edge: deploying from a host where `~/src/uap-analyzer/` doesn't exist on the remote → rsync creates the dir.
 

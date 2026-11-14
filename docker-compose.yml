@@ -8,7 +8,7 @@ services:
     restart: unless-stopped
     network_mode: host
     environment:
-      OLLAMA_HOST: ${OLLAMA_HOST:-http://192.168.6.56:11434}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://localhost:11434}
       OLLAMA_TEXT_MODEL: ${OLLAMA_TEXT_MODEL:-qwq:32b}
       # Default flipped in v0.4.3: qwen2.5vl:7b is the vision default for both
       # describe and HUD paths. llama3.2-vision:11b was producing false-confident
@@ -30,7 +30,7 @@ services:
       UAP_PORT: ${UAP_PORT:-3260}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
-      # Default points at the actual corpus location on zaphod so a missing
-      # .env file does NOT silently fall back to an empty /srv/uap-data and
-      # break the corpus mount (regression learned 2026-05-22).
-      - ${UAP_HOST_DATA_DIR:-/home/zaphod-beeblebox/uap-data}:/srv/uap-data
+      # Required (no default) so a missing .env file does NOT silently fall
+      # back to an empty /srv/uap-data and break the corpus mount (regression
+      # learned 2026-05-22). Set it in .env on the deploy host.
+      - ${UAP_HOST_DATA_DIR:?set UAP_HOST_DATA_DIR in .env}:/srv/uap-data

@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# zaphod-deploy.sh — push local changes to zaphod and rebuild the container.
+# zaphod-deploy.sh — push local changes to the homelab server and rebuild the container.
+#
+# Required env: ZAPHOD_HOST (user@host), ZAPHOD_REMOTE_DIR (absolute path of
+# the checkout on the server).
 #
 # Designed to be idempotent + safe against config loss:
 #   - --exclude=.env preserves deploy-only secrets across rsyncs
@@ -14,9 +17,9 @@
 
 set -euo pipefail
 
-HOST="${ZAPHOD_HOST:-zaphod-beeblebox@192.168.6.56}"
+HOST="${ZAPHOD_HOST:?set ZAPHOD_HOST to user@host}"
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-REMOTE_DIR="${ZAPHOD_REMOTE_DIR:-/home/zaphod-beeblebox/src/uap-analyzer}"
+REMOTE_DIR="${ZAPHOD_REMOTE_DIR:?set ZAPHOD_REMOTE_DIR to the remote checkout path}"
 
 # Validate REMOTE_DIR shape: absolute path, no traversal segments. Prevents an
 # environment-override from rsyncing into an unexpected location on the remote

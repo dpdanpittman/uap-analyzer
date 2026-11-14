@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
-# One-shot deploy of uap-analyzer to zaphod (192.168.6.56).
+# One-shot deploy of uap-analyzer to the homelab server.
+#
+# Required env: ZAPHOD_HOST (server address), ZAPHOD_USER (ssh login).
+# Optional: ZAPHOD_SSH_PORT (default 22), REMOTE_BASE, REMOTE_DATA.
 #
 # Idempotent: re-runs rsync the source + corpus, rebuilds the image, restarts.
 #
 # Usage:
-#   ./deploy/zaphod-bootstrap.sh [--skip-corpus]
+#   ZAPHOD_HOST=<server> ZAPHOD_USER=<user> ./deploy/zaphod-bootstrap.sh [--skip-corpus]
 #
 #   --skip-corpus   Skip rsyncing the corpus (videos + Release_1.zip). Use after
 #                   the first run when only the code has changed.
 
 set -euo pipefail
 
-ZAPHOD_HOST="${ZAPHOD_HOST:-192.168.6.56}"
-ZAPHOD_USER="${ZAPHOD_USER:-zaphod-beeblebox}"
-ZAPHOD_SSH_PORT="${ZAPHOD_SSH_PORT:-2222}"
+ZAPHOD_HOST="${ZAPHOD_HOST:?set ZAPHOD_HOST to the server address}"
+ZAPHOD_USER="${ZAPHOD_USER:?set ZAPHOD_USER to the ssh login}"
+ZAPHOD_SSH_PORT="${ZAPHOD_SSH_PORT:-22}"
 REMOTE_BASE="${REMOTE_BASE:-/home/${ZAPHOD_USER}/uap-analyzer}"
 REMOTE_DATA="${REMOTE_DATA:-/home/${ZAPHOD_USER}/uap-data}"
 
@@ -64,7 +67,7 @@ rsync_remote -avP --delete \
   --exclude='*.egg-info/' --exclude='.pytest_cache/' --exclude='dist/' --exclude='build/' \
   "${LOCAL_REPO}/" "${ZAPHOD_USER}@${ZAPHOD_HOST}:${REMOTE_BASE}/"
 
-echo "==> 5/5 build + restart container on zaphod"
+echo "==> 5/5 build + restart container on ${ZAPHOD_HOST}"
 ssh_remote "cd ${REMOTE_BASE} && UAP_HOST_DATA_DIR=${REMOTE_DATA} docker compose up -d --build"
 
 echo

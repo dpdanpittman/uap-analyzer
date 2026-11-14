@@ -2,13 +2,13 @@
 # Mirrors swarm-website / memory-website deployment shape.
 #
 # How it gets served:
-#   Caddy on zaphod → uap.mabus.ai → reverse_proxy localhost:3404
+#   Caddy on the node → uap.mabus.ai → reverse_proxy localhost:3404
 #   localhost:3404 → this pod's nginx → /usr/share/nginx/html (mounted from hostPath)
 #
-# Build flow (on zaphod):
-#   cd ~/src/uap-analyzer/site && npm install && npm run build
+# Build flow (on the node):
+#   cd <checkout>/site && npm install && npm run build
 #
-# Apply (from k8s-control):
+# Apply (from the control-plane node):
 #   sudo kubectl --kubeconfig=/etc/kubernetes/admin.conf apply -f uap-website.yaml
 
 ---
@@ -91,7 +91,8 @@ spec:
       volumes:
         - name: site-content
           hostPath:
-            path: /home/zaphod-beeblebox/src/uap-analyzer/site/dist
+            # Set to <checkout>/site/dist on the node before applying.
+            path: /path/to/uap-analyzer/site/dist
             type: Directory
         - name: nginx-config
           configMap:

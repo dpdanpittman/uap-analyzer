@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "projectId": "prj_https-github-com-dpdanpittman-ua_0805c37b14",
   "name": "uap-analyzer",
-  "rootPath": "/home/dan/src/uap-analyzer",
+  "rootPath": ".",
   "git": {
     "remoteUrl": "https://github.com/dpdanpittman/uap-analyzer.git",
     "defaultBranch": null,

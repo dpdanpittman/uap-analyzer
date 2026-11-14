@@ -68,7 +68,7 @@ def build_server(cfg: Config | None = None) -> tuple[FastMCP, Config, Corpus]:
 
     mcp = FastMCP("uap-analyzer")
 
-    # The container is exposed on the LAN (e.g. http://192.168.6.56:3260) and
+    # The container is exposed on the LAN (e.g. http://<server>:3260) and
     # called from Claude Code running elsewhere. FastMCP's default DNS-rebinding
     # protection only allows localhost/127.0.0.1. Disable it — this server has
     # no auth anyway and the LAN is trusted infrastructure.
